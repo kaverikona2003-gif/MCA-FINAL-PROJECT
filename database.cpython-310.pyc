@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Student Grade Predictor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            position: relative;
+        }
+        
+        .user-bar {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        
+        .header h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        .header p { opacity: 0.9; }
+        
+        .role-badge {
+            background: #ffd700;
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .content { padding: 30px; }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .submit-btn.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .flash {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .flash.success { background: #d4edda; color: #155724; }
+        .flash.error { background: #f8d7da; color: #721c24; }
+        
+        .alert-section {
+            margin-bottom: 25px;
+        }
+        
+        .alert-card {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+        }
+        
+        .alert-card.high-risk {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2);
+        }
+        
+        .alert-card.medium-risk {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+        }
+        
+        .alert-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .alert-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .alert-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .alert-badge.medium {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .student-alert-item {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .student-alert-item.medium {
+            border-left-color: #ffc107;
+        }
+        
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .student-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .student-grade {
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .recommendations {
+            margin-top: 10px;
+        }
+        
+        .recommendations-title {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .recommendation-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendation-list li {
+            background: #f8f9fa;
+            padding: 4px 8px;
+            margin-bottom: 3px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+        
+        .no-alerts {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            color: #155724;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab.green.active {
+            background: #11998e;
+            color: white;
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .student-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .student-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .student-item:last-child { border-bottom: none; }
+        
+        .info-badge {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        
+        .info-badge.green {
+            background: #11998e;
+        }
+        
+        .section-subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .section-subtitle.green {
+            border-bottom-color: #11998e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="user-bar">
+                <span class="role-badge">TEACHER</span>
+                <span>&#128100; {{ username }}</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+            <h1>&#128104;&#8205;&#127979; Teacher Dashboard</h1>
+            <p>Manage all student information - Academic, Family & Lifestyle Data</p>
+        </div>
+        
+        <div class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <!-- At-Risk Students Alert Section -->
+            <div class="alert-section">
+                {% if at_risk_students %}
+                    {% set high_risk_students = at_risk_students | selectattr('risk_level', 'equalto', 'High') | list %}
+                    {% set medium_risk_students = at_risk_students | selectattr('risk_level', 'equalto', 'Medium') | list %}
+                    
+                    {% if high_risk_students %}
+                        <div class="alert-card high-risk">
+                            <div class="alert-header">
+                                <div class="alert-title">
+                                    🚨 High Risk Students Alert
+                                    <span class="alert-badge">{{ high_risk_students | length }} students</span>
+                                </div>
+                            </div>
+                            <p style="color: #721c24; margin-bottom: 15px;">
+                                <strong>Immediate attention required!</strong> These students are predicted to score below 10 and need urgent intervention.
+                            </p>
+                            {% for student in high_risk_students %}
+                                <div class="student-alert-item">
+                                    <div class="student-info">
+                                        <div class="student-name">{{ student.student_id }} - {{ student.name }}</div>
+                                        <div class="student-grade">Predicted: {{ student.predicted_grade | round(1) }}/20 ({{ student.grade_category }})</div>
+                                    </div>
+                                    <div class="recommendations">
+                                        <div class="recommendations-title">Recommended Actions:</div>
+                                        <ul class="recommendation-list">
+                                            {% for rec in student.recommendations %}
+                                                <li>✓ {{ rec }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    {% if medium_risk_students %}
+                        <div class="alert-card medium-risk">
+                            <div class="alert-header">
+                                <div class="alert-title">
+                                    ⚠️ Medium Risk Students Alert
+                                    <span class="alert-badge medium">{{ medium_risk_students | length }} students</span>
+                                </div>
+                            </div>
+                            <p style="color: #856404; margin-bottom: 15px;">
+                                <strong>Proactive support needed!</strong> These students are predicted to score between 10-12 and may benefit from additional support.
+                            </p>
+                            {% for student in medium_risk_students %}
+                                <div class="student-alert-item medium">
+                                    <div class="student-info">
+                                        <div class="student-name">{{ student.student_id }} - {{ student.name }}</div>
+                                        <div class="student-grade">Predicted: {{ student.predicted_grade | round(1) }}/20 ({{ student.grade_category }})</div>
+                                    </div>
+                                    <div class="recommendations">
+                                        <div class="recommendations-title">Recommended Actions:</div>
+                                        <ul class="recommendation-list">
+                                            {% for rec in student.recommendations %}
+                                                <li>✓ {{ rec }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="no-alerts">
+                        ✅ <strong>Great job!</strong> No students are currently at risk. All students are predicted to score 12 or above.
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('add-student')">&#10133; Add Student</button>
+                <button class="tab" onclick="showTab('academic-data')">&#128214; Academic Data</button>
+                <button class="tab green" onclick="showTab('demographics')">&#128100; Demographics</button>
+                <button class="tab green" onclick="showTab('family')">&#128104;&#8205;&#128105;&#8205;&#128103; Family Info</button>
+                <button class="tab green" onclick="showTab('lifestyle')">&#127919; Lifestyle & Health</button>
+                <button class="tab" onclick="showTab('students')">&#128101; View Students</button>
+                <button class="tab" onclick="showTab('reset-password')">&#128274; Reset Password</button>
+                <button class="tab" onclick="showTab('manage-teachers')">&#128104;&#8205;&#127979; Manage Teachers</button>
+                <button class="tab" onclick="showTab('risk-management')" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">&#9888;&#65039; Risk Management</button>
+            </div>
+            
+            <!-- Add Student Tab -->
+            <div id="add-student" class="tab-content active">
+                <div class="section">
+                    <h3 class="section-title">&#10133; Add New Student</h3>
+                    <form action="/teacher/add-student" method="POST">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Student ID</label>
+                                <input type="text" name="student_id" placeholder="e.g., S001" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" name="name" placeholder="Student name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>School</label>
+                                <select name="school" required>
+                                    {% for opt in feature_options['school'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">Add Student</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Academic Data Tab -->
+            <div id="academic-data" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title">&#128214; Enter Academic Information</h3>
+                    <form action="/teacher/save-academic" method="POST">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Student ID</label>
+                                <select name="student_id" required>
+                                    <option value="">Select Student</option>
+                                    {% for student in students %}
+                                    <option value="{{ student[0] }}">{{ student[0] }} - {{ student[1] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Travel Time <span class="info-badge">1-4</span></label>
+                                <input type="number" name="traveltime" min="1" max="4" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Study Time <span class="info-badge">1-4</span></label>
+                                <input type="number" name="studytime" min="1" max="4" value="2" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Failures <span class="info-badge">0-4</span></label>
+                                <input type="number" name="failures" min="0" max="4" value="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>School Support</label>
+                                <select name="schoolsup" required>
+                                    {% for opt in feature_options['schoolsup'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Family Support</label>
+                                <select name="famsup" required>
+                                    {% for opt in feature_options['famsup'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Paid Classes</label>
+                                <select name="paid" required>
+                                    {% for opt in feature_options['paid'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Activities</label>
+                                <select name="activities" required>
+                                    {% for opt in feature_options['activities'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Nursery</label>
+                                <select name="nursery" required>
+                                    {% for opt in feature_options['nursery'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Higher Education</label>
+                                <select name="higher" required>
+                                    {% for opt in feature_options['higher'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Internet</label>
+                                <select name="internet" required>
+                                    {% for opt in feature_options['internet'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Romantic</label>
+                                <select name="romantic" required>
+                                    {% for opt in feature_options['romantic'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Absences <span class="info-badge">0-75</span></label>
+                                <input type="number" name="absences" min="0" max="75" value="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Grade 1 (G1) <span class="info-badge">0-20</span></label>
+                                <input type="number" name="g1" min="0" max="20" value="10" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Grade 2 (G2) <span class="info-badge">0-20</span></label>
+                                <input type="number" name="g2" min="0" max="20" value="10" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Final Grade (G3) <span class="info-badge">Optional</span></label>
+                                <input type="number" name="g3" min="0" max="20" placeholder="Leave empty if not graded">
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">&#128190; Save Academic Data</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Demographics Tab -->
+            <div id="demographics" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title">&#128100; Demographics Information</h3>
+                    <form action="/teacher/save-family" method="POST" id="demographics-form">
+                        <input type="hidden" name="student_id" id="demo-student-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Select Student</label>
+                                <select id="demo-student-select" required onchange="updateStudentId('demo')">
+                                    <option value="">Select Student</option>
+                                    {% for student in students %}
+                                    <option value="{{ student[0] }}">{{ student[0] }} - {{ student[1] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Sex</label>
+                                <select name="sex" required>
+                                    {% for opt in feature_options['sex'] %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Age <span class="info-badge green">{{ numeric_ranges['age'][0] }}-{{ numeric_ranges['age'][1] }}</span></label>
+                                <input type="number" name="age" min="{{ numeric_ranges['age'][0] }}" max="{{ numeric_ranges['age'][1] }}" value="16" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Address</label>
+                                <select name="address" required>
+                                    <option value="U">Urban</option>
+                                    <option value="R">Rural</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Family Size</label>
+                                <select name="famsize" required>
+                                    <option value="GT3">Greater than 3</option>
+                                    <option value="LE3">Less or equal 3</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Parent Status</label>
+                                <select name="pstatus" required>
+                                    <option value="T">Together</option>
+                                    <option value="A">Apart</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Family Info Tab -->
+            <div id="family" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title">&#128104;&#8205;&#128105;&#8205;&#128103; Family Information</h3>
+                    <p class="section-subtitle green">Parents' Education and Occupation</p>
+                    <div class="form-grid" style="margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label>Mother's Education <span class="info-badge green">0-4</span></label>
+                            <select name="medu" form="family-form">
+                                <option value="0">None</option>
+                                <option value="1">Primary (4th grade)</option>
+                                <option value="2">5th-9th grade</option>
+                                <option value="3">Secondary</option>
+                                <option value="4" selected>Higher</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Father's Education <span class="info-badge green">0-4</span></label>
+                            <select name="fedu" form="family-form">
+                                <option value="0">None</option>
+                                <option value="1">Primary (4th grade)</option>
+                                <option value="2">5th-9th grade</option>
+                                <option value="3">Secondary</option>
+                                <option value="4" selected>Higher</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mother's Job</label>
+                            <select name="mjob" form="family-form">
+                                {% for opt in feature_options['Mjob'] %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Father's Job</label>
+                            <select name="fjob" form="family-form">
+                                {% for opt in feature_options['Fjob'] %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Guardian</label>
+                            <select name="guardian" form="family-form">
+                                {% for opt in feature_options['guardian'] %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Reason for School Choice</label>
+                            <select name="reason" form="family-form">
+                                {% for opt in feature_options['reason'] %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lifestyle Tab -->
+            <div id="lifestyle" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title">&#127919; Lifestyle & Health</h3>
+                    <form action="/teacher/save-family" method="POST" id="family-form">
+                        <input type="hidden" name="student_id" id="lifestyle-student-id">
+                        <input type="hidden" name="sex" id="form-sex">
+                        <input type="hidden" name="age" id="form-age">
+                        <input type="hidden" name="address" id="form-address">
+                        <input type="hidden" name="famsize" id="form-famsize">
+                        <input type="hidden" name="pstatus" id="form-pstatus">
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Select Student</label>
+                                <select id="lifestyle-student-select" required onchange="updateStudentId('lifestyle')">
+                                    <option value="">Select Student</option>
+                                    {% for student in students %}
+                                    <option value="{{ student[0] }}">{{ student[0] }} - {{ student[1] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Family Relationship <span class="info-badge green">1-5</span></label>
+                                <select name="famrel">
+                                    <option value="1">1 - Very Bad</option>
+                                    <option value="2">2 - Bad</option>
+                                    <option value="3">3 - Neutral</option>
+                                    <option value="4" selected>4 - Good</option>
+                                    <option value="5">5 - Excellent</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Free Time <span class="info-badge green">1-5</span></label>
+                                <select name="freetime">
+                                    <option value="1">1 - Very Low</option>
+                                    <option value="2">2 - Low</option>
+                                    <option value="3" selected>3 - Medium</option>
+                                    <option value="4">4 - High</option>
+                                    <option value="5">5 - Very High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Going Out <span class="info-badge green">1-5</span></label>
+                                <select name="goout">
+                                    <option value="1">1 - Very Low</option>
+                                    <option value="2">2 - Low</option>
+                                    <option value="3" selected>3 - Medium</option>
+                                    <option value="4">4 - High</option>
+                                    <option value="5">5 - Very High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Workday Alcohol <span class="info-badge green">1-5</span></label>
+                                <select name="dalc">
+                                    <option value="1" selected>1 - Very Low</option>
+                                    <option value="2">2 - Low</option>
+                                    <option value="3">3 - Medium</option>
+                                    <option value="4">4 - High</option>
+                                    <option value="5">5 - Very High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Weekend Alcohol <span class="info-badge green">1-5</span></label>
+                                <select name="walc">
+                                    <option value="1" selected>1 - Very Low</option>
+                                    <option value="2">2 - Low</option>
+                                    <option value="3">3 - Medium</option>
+                                    <option value="4">4 - High</option>
+                                    <option value="5">5 - Very High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Current Health <span class="info-badge green">1-5</span></label>
+                                <select name="health">
+                                    <option value="1">1 - Very Bad</option>
+                                    <option value="2">2 - Bad</option>
+                                    <option value="3" selected>3 - Neutral</option>
+                                    <option value="4">4 - Good</option>
+                                    <option value="5">5 - Excellent</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn green">&#128190; Save Family & Lifestyle Data</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- View Students Tab -->
+            <div id="students" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title">&#128101; All Students</h3>
+                    <div class="student-list">
+                        {% for student in students %}
+                        <div class="student-item">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>{{ student[0] }}</strong> - {{ student[1] }}
+                                    <span style="color: #666; margin-left: 10px;">{{ student[2] }}</span>
+                                </div>
+                                <div style="display: flex; gap: 5px;">
+                                    <form action="/teacher/delete-student-predictions" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete all predictions for student {{ student[0] }}? This cannot be undone!')">
+                                        <input type="hidden" name="student_id" value="{{ student[0] }}">
+                                        <button type="submit" style="background: #f39c12; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">📊 Delete Predictions</button>
+                                    </form>
+                                    <form action="/teacher/delete-student/{{ student[0] }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete student {{ student[0] }} and all their data? This cannot be undone!')">
+                                        <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️ Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p style="text-align: center; color: #666;">No students added yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reset Password Tab -->
+            <div id="reset-password" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title">&#128274; Reset Student Password</h3>
+                    <form action="/teacher/reset-student-password" method="POST">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Select Student</label>
+                                <select name="student_id" required>
+                                    <option value="">Select Student</option>
+                                    {% for student in students %}
+                                    <option value="{{ student[0] }}">{{ student[0] }} - {{ student[1] }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>New Password <span class="info-badge">Default: student123</span></label>
+                                <input type="text" name="new_password" placeholder="Enter new password (default: student123)">
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">&#128274; Reset Password</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Risk Management Tab -->
+            <div id="risk-management" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title" style="color: #e74c3c;">&#9888;&#65039; At-Risk Students Overview</h3>
+                    <p style="margin-bottom: 20px; color: #666;">Students who need academic support based on their predicted grades:</p>
+                    
+                    <div style="margin-bottom: 20px; text-align: right;">
+                        <form action="/teacher/delete-all-predictions" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete ALL predictions in the database? This will affect all students and cannot be undone!')">
+                            <button type="submit" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600;">🗑️ Delete All Predictions</button>
+                        </form>
+                    </div>
+                    
+                    {% if at_risk_students %}
+                    <div class="risk-summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                        <div style="background: #fdf2f2; padding: 15px; border-radius: 10px; border-left: 4px solid #e74c3c;">
+                            <h4 style="color: #e74c3c; margin: 0 0 5px 0;">High Risk</h4>
+                            <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">
+                                {{ at_risk_students | selectattr('risk_level', 'equalto', 'High') | list | length }}
+                            </p>
+                            <p style="font-size: 0.9rem; color: #666; margin: 5px 0 0 0;">Students need immediate help</p>
+                        </div>
+                        <div style="background: #fef5e7; padding: 15px; border-radius: 10px; border-left: 4px solid #f39c12;">
+                            <h4 style="color: #f39c12; margin: 0 0 5px 0;">Medium Risk</h4>
+                            <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">
+                                {{ at_risk_students | selectattr('risk_level', 'equalto', 'Medium') | list | length }}
+                            </p>
+                            <p style="font-size: 0.9rem; color: #666; margin: 5px 0 0 0;">Students need support</p>
+                        </div>
+                        <div style="background: #eafaf1; padding: 15px; border-radius: 10px; border-left: 4px solid #27ae60;">
+                            <h4 style="color: #27ae60; margin: 0 0 5px 0;">Total At-Risk</h4>
+                            <p style="font-size: 1.5rem; font-weight: bold; margin: 0;">
+                                {{ at_risk_students | length }}
+                            </p>
+                            <p style="font-size: 0.9rem; color: #666; margin: 5px 0 0 0;">Students need attention</p>
+                        </div>
+                    </div>
+                    
+                    <div class="at-risk-students-list">
+                        {% for student in at_risk_students %}
+                        <div class="student-item" style="
+                            {% if student.risk_level == 'High' %}background: #fdf2f2; border-left: 4px solid #e74c3c;
+                            {% elif student.risk_level == 'Medium' %}background: #fef5e7; border-left: 4px solid #f39c12;
+                            {% endif %}
+                        ">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>{{ student.student_id }} - {{ student.name }}</strong>
+                                    <span style="background: #667eea; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; margin-left: 10px;">{{ student.school }}</span>
+                                    <span style="
+                                        {% if student.risk_level == 'High' %}background: #e74c3c;
+                                        {% elif student.risk_level == 'Medium' %}background: #f39c12;
+                                        {% endif %}
+                                        color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; margin-left: 10px;
+                                    ">{{ student.risk_level }} Risk</span>
+                                    <span style="color: #666; margin-left: 10px;">Predicted: {{ student.predicted_grade }}</span>
+                                </div>
+                                <div style="display: flex; gap: 5px;">
+                                    <form action="/teacher/delete-student-predictions" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete all predictions for student {{ student.student_id }}? This cannot be undone!')">
+                                        <input type="hidden" name="student_id" value="{{ student.student_id }}">
+                                        <button type="submit" style="background: #f39c12; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">📊 Delete Predictions</button>
+                                    </form>
+                                    <form action="/teacher/delete-student/{{ student.student_id }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete student {{ student.student_id }} and all their data? This cannot be undone!')">
+                                        <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️ Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div style="margin-top: 10px;">
+                                <p style="font-size: 0.9rem; color: #555; margin: 0 0 5px 0;"><strong>Recommended Actions:</strong></p>
+                                <ul style="margin: 0; padding-left: 20px; font-size: 0.85rem;">
+                                    {% for rec in student.recommendations %}
+                                    <li>{{ rec }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 10px;">
+                        <h4 style="color: #27ae60; margin-bottom: 10px;">&#127891; No At-Risk Students</h4>
+                        <p style="color: #666;">All students are performing well! No academic interventions needed at this time.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Manage Teachers Tab -->
+            <div id="manage-teachers" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title">&#128104;&#8205;&#127979; Add New Teacher</h3>
+                    <form action="/teacher/add-teacher" method="POST">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Teacher Username</label>
+                                <input type="text" name="username" placeholder="Enter teacher username" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" name="password" placeholder="Enter password" required>
+                            </div>
+                            <div class="form-group">
+                                <label>School</label>
+                                <select name="school">
+                                    <option value="">Select School (Optional)</option>
+                                    <option value="GP">GP - Gabriel Pereira</option>
+                                    <option value="MS">MS - Mousinho da Silveira</option>
+                                    <option value="NEW">NEW - New School</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">&#128104;&#8205;&#127979; Add Teacher</button>
+                    </form>
+                </div>
+                
+                <div class="section">
+                    <h3 class="section-title">&#128101; Current Teachers</h3>
+                    <div class="teacher-list">
+                        {% for teacher in teachers %}
+                        <div class="student-item">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>{{ teacher[0] }}</strong>
+                                    {% if teacher[1] %}
+                                    <span style="background: #667eea; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; margin-left: 10px;">{{ teacher[1] }}</span>
+                                    {% endif %}
+                                    <span style="color: #666; margin-left: 10px;">Created: {{ teacher[2][:10] }}</span>
+                                </div>
+                                {% if teacher[0] != session.get('username') %}
+                                <form action="/teacher/delete-teacher" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete teacher {{ teacher[0] }}? This cannot be undone!')">
+                                    <input type="hidden" name="username" value="{{ teacher[0] }}">
+                                    <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️ Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <p style="text-align: center; color: #666;">No teachers found.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3 class="section-title">&#127760; Teachers by School</h3>
+                    {% if teachers_by_school %}
+                        {% for school, school_teachers in teachers_by_school.items() %}
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #667eea; margin-bottom: 10px;">
+                                {% if school == 'GP' %}🏫 GP - Gabriel Pereira
+                                {% elif school == 'MS' %}🏫 MS - Mousinho da Silveira  
+                                {% elif school == 'NEW' %}🏫 NEW - New School
+                                {% else %}🏫 {{ school }}
+                                {% endif %}
+                            </h4>
+                            <div class="teacher-list">
+                                {% for teacher in school_teachers %}
+                                <div class="student-item" style="margin-left: 20px;">
+                                    <div>
+                                        <strong>{{ teacher.username }}</strong>
+                                        <span style="color: #666; margin-left: 10px;">Created: {{ teacher.created_at[:10] }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="text-align: center; color: #666;">No teachers assigned to schools yet.</p>
+                    {% endif %}
+                </div>
+                
+                <div class="section">
+                    <h3 class="section-title">&#128272; Add New Admin</h3>
+                    <form action="/teacher/add-admin" method="POST">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Admin Username</label>
+                                <input type="text" name="username" placeholder="Enter admin username" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="password" name="password" placeholder="Enter password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">&#128272; Add Admin</button>
+                    </form>
+                </div>
+                
+                <div class="section">
+                    <h3 class="section-title">&#128101; Current Admins</h3>
+                    <div class="teacher-list">
+                        {% for admin in admins %}
+                        <div class="student-item">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>{{ admin[0] }}</strong>
+                                    <span style="color: #666; margin-left: 10px;">Created: {{ admin[1][:10] }}</span>
+                                </div>
+                                {% if admin[0] != session.get('username') %}
+                                <form action="/admin/delete-admin" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete admin {{ admin[0] }}? This cannot be undone!')">
+                                    <input type="hidden" name="username" value="{{ admin[0] }}">
+                                    <button type="submit" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">🗑️ Delete</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <p style="text-align: center; color: #666;">No admins found.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function updateStudentId(prefix) {
+            const select = document.getElementById(prefix + '-student-select');
+            const value = select.value;
+            document.getElementById(prefix + '-student-id').value = value;
+            
+            // Sync the other dropdown
+            const otherPrefix = prefix === 'demo' ? 'lifestyle' : 'demo';
+            const otherSelect = document.getElementById(otherPrefix + '-student-select');
+            otherSelect.value = value;
+            document.getElementById(otherPrefix + '-student-id').value = value;
+        }
+        
+        // Sync demographics to hidden fields before submit
+        document.getElementById('family-form').addEventListener('submit', function(e) {
+            // Copy values from demographics form
+            const demoForm = document.getElementById('demographics-form');
+            document.getElementById('form-sex').value = demoForm.querySelector('[name="sex"]').value;
+            document.getElementById('form-age').value = demoForm.querySelector('[name="age"]').value;
+            document.getElementById('form-address').value = demoForm.querySelector('[name="address"]').value;
+            document.getElementById('form-famsize').value = demoForm.querySelector('[name="famsize"]').value;
+            document.getElementById('form-pstatus').value = demoForm.querySelector('[name="pstatus"]').value;
+        });
+    </script>
+</body>
+</html>

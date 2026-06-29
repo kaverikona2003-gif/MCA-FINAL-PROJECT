@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Student Grade Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .dashboard-container {
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            background: var(--gradient);
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-profile {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .nav-menu {
+            padding: 1rem 0;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: 0.75rem;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .content-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .icon-primary { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+        .icon-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .icon-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+        .icon-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .form-input {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-chalkboard-teacher"></i> Teacher Portal</h1>
+                <p>Student Grade Predictor</p>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-name">{{ username }}</div>
+                <span class="user-role">TEACHER</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" onclick="showTab('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('add-student')">
+                    <i class="fas fa-user-plus"></i> Add Student
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('academic-data')">
+                    <i class="fas fa-book"></i> Academic Data
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('demographics')">
+                    <i class="fas fa-users"></i> Demographics
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('family')">
+                    <i class="fas fa-home"></i> Family Info
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('lifestyle')">
+                    <i class="fas fa-heartbeat"></i> Lifestyle
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('students')">
+                    <i class="fas fa-list"></i> View Students
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('risk-management')">
+                    <i class="fas fa-exclamation-triangle"></i> Risk Management
+                </a>
+                <a href="#" class="nav-item" onclick="showTab('reset-password')">
+                    <i class="fas fa-key"></i> Reset Password
+                </a>
+                <a href="/logout" class="nav-item" style="color: var(--danger);">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="content-header">
+                    <div>
+                        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+                        <p>Welcome back! Here's what's happening with your students.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="showTab('add-student')">
+                            <i class="fas fa-plus"></i> Add Student
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>{{ students|length }}</h3>
+                            <p>Total Students</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>{{ predictions|length }}</h3>
+                            <p>With Predictions</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>{{ at_risk_students|length }}</h3>
+                            <p>At Risk</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Predictions -->
+                {% if recent_predictions %}
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-success"><i class="fas fa-chart-line"></i></div>
+                            Recent Predictions
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(99, 102, 241, 0.1);">
+                                    <th style="padding: 1rem; text-align: left; font-weight: 600;">Student ID</th>
+                                    <th style="padding: 1rem; text-align: left; font-weight: 600;">Name</th>
+                                    <th style="padding: 1rem; text-align: left; font-weight: 600;">School</th>
+                                    <th style="padding: 1rem; text-align: left; font-weight: 600;">Predicted Grade</th>
+                                    <th style="padding: 1rem; text-align: left; font-weight: 600;">Category</th>
+                                    <th style="padding: 1rem; text-align: left; font-weight: 600;">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pred in recent_predictions %}
+                                <tr style="border-bottom: 1px solid var(--border);">
+                                    <td style="padding: 1rem;">{{ pred[0] }}</td>
+                                    <td style="padding: 1rem; font-weight: 500;">{{ pred[1] }}</td>
+                                    <td style="padding: 1rem;">{{ pred[2] or 'N/A' }}</td>
+                                    <td style="padding: 1rem;">
+                                        <span style="font-weight: 600; color: var(--primary);">{{ pred[3]|round(2) if pred[3] else 'N/A' }}/20</span>
+                                    </td>
+                                    <td style="padding: 1rem;">
+                                        <span style="padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500;
+                                            {% if pred[4] == 'Excellent' %}background: rgba(16, 185, 129, 0.1); color: var(--success);
+                                            {% elif pred[4] == 'Good' %}background: rgba(59, 130, 246, 0.1); color: #3b82f6;
+                                            {% elif pred[4] == 'Satisfactory' %}background: rgba(245, 158, 11, 0.1); color: var(--warning);
+                                            {% elif pred[4] == 'Pass' %}background: rgba(99, 102, 241, 0.1); color: var(--primary);
+                                            {% else %}background: rgba(239, 68, 68, 0.1); color: var(--danger);{% endif %}">
+                                            {{ pred[4] or 'N/A' }}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 1rem; color: var(--gray); font-size: 0.9rem;">
+                                        {{ pred[5][:10] if pred[5] else 'N/A' }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-bolt"></i></div>
+                            Quick Actions
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="showTab('add-student')">
+                            <i class="fas fa-user-plus"></i> Add New Student
+                        </button>
+                        <button class="btn btn-success" onclick="showTab('students')">
+                            <i class="fas fa-list"></i> View All Students
+                        </button>
+                        <button class="btn btn-warning" onclick="showTab('risk-management')">
+                            <i class="fas fa-exclamation-triangle"></i> View At-Risk Students
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Student Tab -->
+            <div id="add-student" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-user-plus"></i> Add New Student</h2>
+                    <p>Create a new student account in the system</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-user-plus"></i></div>
+                            Student Information
+                        </div>
+                    </div>
+                    <form action="/teacher/add-student" method="POST" class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" name="student_id" class="form-input" placeholder="Enter unique student ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-input" placeholder="Enter full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-input" min="15" max="22" placeholder="15-22" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <select name="sex" class="form-input" required>
+                                <option value="">Select Gender</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">School</label>
+                            <select name="school" class="form-input" required>
+                                <option value="">Select School</option>
+                                <option value="GP">Gabriel Pereira (GP)</option>
+                                <option value="MS">Mousinho da Silveira (MS)</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width" style="margin-top: 1rem;">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Add Student
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="showTab('dashboard')">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Academic Data Tab -->
+            <div id="academic-data" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-book"></i> Academic Data</h2>
+                    <p>Enter student academic performance information</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-graduation-cap"></i></div>
+                            Academic Performance
+                        </div>
+                    </div>
+                    <form action="/teacher/save-academic" method="POST" class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" name="student_id" class="form-input" placeholder="Enter student ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Travel Time</label>
+                            <select name="traveltime" class="form-input" required>
+                                <option value="1">1 - <15 min</option>
+                                <option value="2">2 - 15-30 min</option>
+                                <option value="3">3 - 30 min-1 hour</option>
+                                <option value="4">4 - >1 hour</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Study Time</label>
+                            <select name="studytime" class="form-input" required>
+                                <option value="1">1 - <2 hours</option>
+                                <option value="2">2 - 2-5 hours</option>
+                                <option value="3">3 - 5-10 hours</option>
+                                <option value="4">4 - >10 hours</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Past Failures</label>
+                            <input type="number" name="failures" class="form-input" min="0" max="4" placeholder="0-4" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">First Period Grade (G1)</label>
+                            <input type="number" name="g1" class="form-input" min="0" max="20" step="0.1" placeholder="0-20" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Second Period Grade (G2)</label>
+                            <input type="number" name="g2" class="form-input" min="0" max="20" step="0.1" placeholder="0-20" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Absences</label>
+                            <input type="number" name="absences" class="form-input" min="0" max="93" placeholder="0-93" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Additional Support</label>
+                            <div class="checkbox-grid">
+                                <label class="checkbox-item"><input type="checkbox" name="schoolsup" value="yes"> School Support</label>
+                                <label class="checkbox-item"><input type="checkbox" name="famsup" value="yes"> Family Support</label>
+                                <label class="checkbox-item"><input type="checkbox" name="paid" value="yes"> Paid Classes</label>
+                                <label class="checkbox-item"><input type="checkbox" name="activities" value="yes"> Extra Activities</label>
+                                <label class="checkbox-item"><input type="checkbox" name="nursery" value="yes"> Attended Nursery</label>
+                                <label class="checkbox-item"><input type="checkbox" name="higher" value="yes"> Wants Higher Education</label>
+                                <label class="checkbox-item"><input type="checkbox" name="internet" value="yes"> Internet Access</label>
+                                <label class="checkbox-item"><input type="checkbox" name="romantic" value="yes"> Romantic Relationship</label>
+                            </div>
+                        </div>
+                        <div class="form-group full-width" style="margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Academic Data</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Demographics Tab -->
+            <div id="demographics" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-users"></i> Demographics</h2>
+                    <p>Student demographic information</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-users"></i></div>
+                            Personal Information
+                        </div>
+                    </div>
+                    <form action="/teacher/save-demographics" method="POST" class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" name="student_id" class="form-input" placeholder="Enter student ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-input" placeholder="Enter full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-input" min="15" max="22" placeholder="15-22" required>
+                        </div>
+                        <div class="form-group full-width" style="margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Demographics</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Family Info Tab -->
+            <div id="family" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-home"></i> Family Information</h2>
+                    <p>Family background and support information</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-home"></i></div>
+                            Family Background
+                        </div>
+                    </div>
+                    <form action="/teacher/save-family" method="POST" class="form-grid" id="familyForm">
+                        <div class="form-group">
+                            <label class="form-label">Student ID</label>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <input type="text" name="student_id" id="familyStudentId" class="form-input" placeholder="Enter student ID" required>
+                                <button type="button" onclick="loadFamilyData()" class="btn btn-primary" style="white-space: nowrap;">
+                                    <i class="fas fa-search"></i> Load
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sex</label>
+                            <select name="sex" class="form-input" required>
+                                <option value="F">Female</option>
+                                <option value="M">Male</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-input" min="15" max="22" placeholder="15-22" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Address</label>
+                            <select name="address" class="form-input" required>
+                                <option value="U">Urban</option>
+                                <option value="R">Rural</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Family Size</label>
+                            <select name="famsize" class="form-input" required>
+                                <option value="GT3">Greater than 3</option>
+                                <option value="LE3">Less than or equal to 3</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Parent's Cohabitation Status</label>
+                            <select name="pstatus" class="form-input" required>
+                                <option value="T">Living together</option>
+                                <option value="A">Apart</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mother's Education</label>
+                            <select name="medu" class="form-input" required>
+                                <option value="0">None</option>
+                                <option value="1">Primary (4th grade)</option>
+                                <option value="2">5th-9th grade</option>
+                                <option value="3">Secondary</option>
+                                <option value="4">Higher</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Father's Education</label>
+                            <select name="fedu" class="form-input" required>
+                                <option value="0">None</option>
+                                <option value="1">Primary (4th grade)</option>
+                                <option value="2">5th-9th grade</option>
+                                <option value="3">Secondary</option>
+                                <option value="4">Higher</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mother's Job</label>
+                            <select name="mjob" class="form-input" required>
+                                <option value="teacher">Teacher</option>
+                                <option value="health">Health Care</option>
+                                <option value="services">Civil Services</option>
+                                <option value="at_home">At Home</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Father's Job</label>
+                            <select name="fjob" class="form-input" required>
+                                <option value="teacher">Teacher</option>
+                                <option value="health">Health Care</option>
+                                <option value="services">Civil Services</option>
+                                <option value="at_home">At Home</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Reason to Choose School</label>
+                            <select name="reason" class="form-input" required>
+                                <option value="course">Course preference</option>
+                                <option value="home">Close to home</option>
+                                <option value="reputation">School reputation</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Guardian</label>
+                            <select name="guardian" class="form-input" required>
+                                <option value="mother">Mother</option>
+                                <option value="father">Father</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Family Relationship Quality</label>
+                            <select name="famrel" class="form-input" required>
+                                <option value="1">1 - Very Bad</option>
+                                <option value="2">2 - Bad</option>
+                                <option value="3">3 - Neutral</option>
+                                <option value="4">4 - Good</option>
+                                <option value="5">5 - Excellent</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Free Time</label>
+                            <select name="freetime" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Going Out</label>
+                            <select name="goout" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Daily Alcohol Consumption</label>
+                            <select name="dalc" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Weekend Alcohol Consumption</label>
+                            <select name="walc" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Health Status</label>
+                            <select name="health" class="form-input" required>
+                                <option value="1">1 - Very Bad</option>
+                                <option value="2">2 - Bad</option>
+                                <option value="3">3 - Neutral</option>
+                                <option value="4">4 - Good</option>
+                                <option value="5">5 - Very Good</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width" style="margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Family Data</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lifestyle Tab -->
+            <div id="lifestyle" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-heartbeat"></i> Lifestyle & Health</h2>
+                    <p>Student lifestyle and health information</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-heartbeat"></i></div>
+                            Lifestyle & Health Data
+                        </div>
+                    </div>
+                    <form action="/teacher/save-lifestyle" method="POST" class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" name="student_id" class="form-input" placeholder="Enter student ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Free Time</label>
+                            <select name="freetime" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Going Out</label>
+                            <select name="goout" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Daily Alcohol Consumption</label>
+                            <select name="dalc" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Weekend Alcohol Consumption</label>
+                            <select name="walc" class="form-input" required>
+                                <option value="1">1 - Very Low</option>
+                                <option value="2">2 - Low</option>
+                                <option value="3">3 - Medium</option>
+                                <option value="4">4 - High</option>
+                                <option value="5">5 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Current Health Status</label>
+                            <select name="health" class="form-input" required>
+                                <option value="1">1 - Very Bad</option>
+                                <option value="2">2 - Bad</option>
+                                <option value="3">3 - Neutral</option>
+                                <option value="4">4 - Good</option>
+                                <option value="5">5 - Very Good</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width" style="margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Lifestyle Data</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- View Students Tab -->
+            <div id="students" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-list"></i> My Students</h2>
+                    <p>View and manage all your students</p>
+                </div>
+
+                {% if students %}
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-users"></i></div>
+                            Student List
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: var(--gradient); color: white;">
+                                    <th style="padding: 1rem; text-align: left;">ID</th>
+                                    <th style="padding: 1rem; text-align: left;">Name</th>
+                                    <th style="padding: 1rem; text-align: left;">School</th>
+                                    <th style="padding: 1rem; text-align: left;">Predicted Grade</th>
+                                    <th style="padding: 1rem; text-align: left;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr style="border-bottom: 1px solid var(--border);">
+                                    <td style="padding: 1rem;">{{ student[0] }}</td>
+                                    <td style="padding: 1rem;">{{ student[1] }}</td>
+                                    <td style="padding: 1rem;">{{ student[2] }}</td>
+                                    <td style="padding: 1rem;">{{ student[3]|default('N/A') }}</td>
+                                    <td style="padding: 1rem;">
+                                        <form action="/teacher/predict" method="POST" style="display: inline;">
+                                            <input type="hidden" name="student_id" value="{{ student[0] }}">
+                                            <button type="submit" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-chart-line"></i> Predict
+                                            </button>
+                                        </form>
+                                        <button onclick="editStudent('{{ student[0] }}', '{{ student[1] }}', '{{ student[2] }}')" class="btn btn-sm btn-primary" style="margin-left: 5px;">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        <form action="/teacher/delete-student/{{ student[0] }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete student {{ student[0] }}?');">
+                                            <button type="submit" class="btn btn-sm btn-danger" style="margin-left: 5px;">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% else %}
+                <div class="card">
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-users" style="font-size: 3rem; color: var(--gray); margin-bottom: 1rem;"></i>
+                        <h3>No Students Found</h3>
+                        <p style="color: var(--gray);">Add your first student to get started!</p>
+                        <button class="btn btn-primary" onclick="showTab('add-student')">
+                            <i class="fas fa-plus"></i> Add Student
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Risk Management Tab -->
+            <div id="risk-management" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Risk Management</h2>
+                    <p>Monitor at-risk students and interventions</p>
+                </div>
+
+                {% if at_risk_students %}
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-danger"><i class="fas fa-exclamation-triangle"></i></div>
+                            At-Risk Students
+                        </div>
+                    </div>
+                    <p style="margin-bottom: 1.5rem; color: var(--gray);">
+                        These students have predicted grades below 10. Consider intervention strategies.
+                    </p>
+                    <div style="display: grid; gap: 1rem;">
+                        {% for student in at_risk_students %}
+                        <div style="background: rgba(239, 68, 68, 0.05); border-left: 4px solid var(--danger); padding: 1rem; border-radius: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong>{{ student.name }}</strong> ({{ student.student_id }})
+                                    <br>
+                                    <span style="color: var(--gray); font-size: 0.9rem;">School: {{ student.school }}</span>
+                                    <br>
+                                    <span style="color: var(--danger); font-weight: 600;">Predicted: {{ student.predicted_grade }}</span>
+                                </div>
+                                <button class="btn btn-sm btn-danger" onclick="showTab('students')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="card">
+                    <div style="text-align: center; padding: 3rem;">
+                        <div class="card-icon icon-success" style="margin: 0 auto 1rem; width: 60px; height: 60px; font-size: 2rem;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3 style="color: var(--success); margin-bottom: 1rem;">Excellent Work!</h3>
+                        <p style="color: var(--gray);">No students are currently at risk. All students are performing well!</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Reset Password Tab -->
+            <div id="reset-password" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-key"></i> Reset Student Password</h2>
+                    <p>Reset password for a student account</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary"><i class="fas fa-key"></i></div>
+                            Password Reset
+                        </div>
+                    </div>
+                    <form action="/teacher/reset-student-password" method="POST" class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" name="student_id" class="form-input" placeholder="Enter student ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">New Password</label>
+                            <input type="password" name="new_password" class="form-input" placeholder="Enter new password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" name="confirm_password" class="form-input" placeholder="Confirm new password" required>
+                        </div>
+                        <div class="form-group full-width" style="margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> Reset Password</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="editStudentModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 500px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="margin: 0; color: var(--dark);">Edit Student</h3>
+                <button onclick="closeEditModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray);">&times;</button>
+            </div>
+            <form action="/teacher/edit-student/{{ student_id }}" method="POST" id="editStudentForm" class="form-grid">
+                <input type="hidden" name="student_id" id="editStudentId">
+                <div class="form-group">
+                    <label class="form-label">Student ID</label>
+                    <input type="text" id="editStudentIdDisplay" class="form-input" disabled style="background: var(--light);">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" id="editStudentName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">School</label>
+                    <select name="school" id="editStudentSchool" class="form-input" required>
+                        <option value="GP">Gabriel Pereira (GP)</option>
+                        <option value="MS">Mousinho da Silveira (MS)</option>
+                        <option value="NEW">NEW</option>
+                    </select>
+                </div>
+                <div class="form-group full-width" style="margin-top: 1rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" onclick="closeEditModal()" class="btn" style="background: var(--gray); color: white;">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Activate corresponding nav item
+            const navItem = document.querySelector(`[onclick="showTab('${tabId}')"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+        }
+
+        function editStudent(studentId, studentName, studentSchool) {
+            // Populate the edit form with student data
+            document.getElementById('editStudentId').value = studentId;
+            document.getElementById('editStudentIdDisplay').value = studentId;
+            document.getElementById('editStudentName').value = studentName;
+            document.getElementById('editStudentSchool').value = studentSchool;
+            
+            // Update the form action with the correct student ID
+            document.getElementById('editStudentForm').action = `/teacher/edit-student/${studentId}`;
+            
+            // Show the modal
+            document.getElementById('editStudentModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            // Hide the modal
+            document.getElementById('editStudentModal').style.display = 'none';
+        }
+
+        async function loadFamilyData() {
+            const studentId = document.getElementById('familyStudentId').value;
+            if (!studentId) {
+                alert('Please enter a student ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/teacher/get-family-data/${studentId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    // Populate form with existing data
+                    const data = result.data;
+                    document.querySelector('select[name="sex"]').value = data.sex;
+                    document.querySelector('input[name="age"]').value = data.age;
+                    document.querySelector('select[name="address"]').value = data.address;
+                    document.querySelector('select[name="famsize"]').value = data.famsize;
+                    document.querySelector('select[name="pstatus"]').value = data.pstatus;
+                    document.querySelector('select[name="medu"]').value = data.medu;
+                    document.querySelector('select[name="fedu"]').value = data.fedu;
+                    document.querySelector('select[name="mjob"]').value = data.mjob;
+                    document.querySelector('select[name="fjob"]').value = data.fjob;
+                    document.querySelector('select[name="reason"]').value = data.reason;
+                    document.querySelector('select[name="guardian"]').value = data.guardian;
+                    document.querySelector('select[name="famrel"]').value = data.famrel;
+                    document.querySelector('select[name="freetime"]').value = data.freetime;
+                    document.querySelector('select[name="goout"]').value = data.goout;
+                    document.querySelector('select[name="dalc"]').value = data.dalc;
+                    document.querySelector('select[name="walc"]').value = data.walc;
+                    document.querySelector('select[name="health"]').value = data.health;
+
+                    // Change form action to update instead of add
+                    document.getElementById('familyForm').action = `/teacher/update-family/${studentId}`;
+                    
+                    alert('Family data loaded successfully! You can now edit and save.');
+                } else {
+                    alert(result.message || 'No family data found for this student');
+                    // Reset form to add mode
+                    document.getElementById('familyForm').action = '/teacher/save-family';
+                }
+            } catch (error) {
+                alert('Error loading family data: ' + error.message);
+            }
+        }
+
+        // Auto-hide alerts after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

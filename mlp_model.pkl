@@ -1,0 +1,171 @@
+import sqlite3
+import joblib
+import numpy as np
+import os
+
+DB_PATH = r'c:\Users\user\Downloads\student performance (2)\student performance\student performance\student_data.db'
+MODEL_DIR = r'c:\Users\user\Downloads\student performance (2)\student performance\student performance'
+
+# Load models
+try:
+    scaler = joblib.load(os.path.join(MODEL_DIR, "scaler.pkl"))
+    pca = joblib.load(os.path.join(MODEL_DIR, "pca.pkl"))
+    model = joblib.load(os.path.join(MODEL_DIR, "mlp_model.pkl"))
+    print("✅ Models loaded successfully")
+except Exception as e:
+    print(f"❌ Error loading models: {e}")
+    exit(1)
+
+conn = sqlite3.connect(DB_PATH)
+c = conn.cursor()
+
+# Get all students with complete data
+c.execute('''
+    SELECT s.student_id, s.name, s.school,
+           a.traveltime, a.studytime, a.failures, a.schoolsup, a.famsup,
+           a.paid, a.activities, a.nursery, a.higher, a.internet, a.romantic,
+           a.absences, a.g1_grade, a.g2_grade,
+           f.sex, f.age, f.address, f.famsize, f.pstatus, f.medu, f.fedu,
+           f.mjob, f.fjob, f.reason, f.guardian, f.famrel, f.freetime,
+           f.goout, f.dalc, f.walc, f.health
+    FROM students s
+    LEFT JOIN (
+        SELECT * FROM academic_data
+        WHERE id IN (SELECT MAX(id) FROM academic_data GROUP BY student_id)
+    ) a ON s.student_id = a.student_id
+    LEFT JOIN (
+        SELECT * FROM family_data
+        WHERE id IN (SELECT MAX(id) FROM family_data GROUP BY student_id)
+    ) f ON s.student_id = f.student_id
+    WHERE a.student_id IS NOT NULL AND f.student_id IS NOT NULL
+''')
+
+students = c.fetchall()
+print(f"Found {len(students)} students with complete data")
+
+predictions_generated = 0
+
+for student in students:
+    student_id = student[0]
+    student_name = student[1]
+    
+    # Check if student already has a recent prediction (within last day)
+    c.execute('''
+        SELECT COUNT(*) FROM predictions 
+        WHERE student_id = ? AND datetime(created_at) > datetime('now', '-1 day')
+    ''', (student_id,))
+    recent_pred = c.fetchone()[0]
+    
+    if recent_pred > 0:
+        print(f"Skipping {student_id} - has recent prediction")
+        continue
+    
+    # Build feature array
+    features = []
+    
+    # School encoding
+    school_val = 0 if student[2] == 'GP' else 1
+    features.append(school_val)
+    
+    # Sex encoding
+    sex_val = 0 if student[17] == 'F' else 1
+    features.append(sex_val)
+    
+    # Age
+    features.append(float(student[18]) if student[18] else 18)
+    
+    # Address encoding
+    address_val = 0 if student[19] == 'U' else 1
+    features.append(address_val)
+    
+    # Famsize encoding
+    famsize_val = 0 if student[20] == 'GT3' else 1
+    features.append(famsize_val)
+    
+    # Pstatus encoding
+    pstatus_val = 0 if student[21] == 'T' else 1
+    features.append(pstatus_val)
+    
+    # Medu, Fedu
+    features.append(float(student[22]) if student[22] else 2)
+    features.append(float(student[23]) if student[23] else 2)
+    
+    # Mjob encoding
+    mjob_list = ['at_home', 'health', 'other', 'services', 'teacher']
+    mjob_val = student[24] if student[24] else 'other'
+    features.append(mjob_list.index(mjob_val) if mjob_val in mjob_list else 2)
+    
+    # Fjob encoding
+    fjob_list = ['at_home', 'health', 'other', 'services', 'teacher']
+    fjob_val = student[25] if student[25] else 'other'
+    features.append(fjob_list.index(fjob_val) if fjob_val in fjob_list else 2)
+    
+    # Reason encoding
+    reason_list = ['course', 'home', 'other', 'reputation']
+    reason_val = student[26] if student[26] else 'other'
+    features.append(reason_list.index(reason_val) if reason_val in reason_list else 2)
+    
+    # Guardian encoding
+    guardian_list = ['father', 'mother', 'other']
+    guardian_val = student[27] if student[27] else 'other'
+    features.append(guardian_list.index(guardian_val) if guardian_val in guardian_list else 2)
+    
+    # Academic features
+    features.append(float(student[3]) if student[3] else 1)  # traveltime
+    features.append(float(student[4]) if student[4] else 2)  # studytime
+    features.append(float(student[5]) if student[5] else 0)  # failures
+    
+    # Yes/No features
+    for i in range(6, 14):
+        val = student[i] if student[i] else 'no'
+        features.append(1 if val == 'yes' else 0)
+    
+    # Absences
+    features.append(float(student[14]) if student[14] else 0)
+    
+    # Family relations
+    for i in range(28, 34):
+        features.append(float(student[i]) if student[i] else 3)
+    
+    # G1 and G2
+    g1 = float(student[15]) if student[15] else 0
+    g2 = float(student[16]) if student[16] else 0
+    
+    # Predict
+    try:
+        features_array = np.array(features).reshape(1, -1)
+        features_scaled = scaler.transform(features_array)
+        features_pca = pca.transform(features_scaled)
+        g1_g2 = np.array([[g1, g2]])
+        final_features = np.hstack((features_pca, g1_g2))
+        
+        prediction = model.predict(final_features)[0]
+        prediction = max(0, min(20, prediction))
+        
+        # Get grade category
+        if prediction >= 16:
+            grade_category = "Excellent"
+        elif prediction >= 14:
+            grade_category = "Good"
+        elif prediction >= 12:
+            grade_category = "Satisfactory"
+        elif prediction >= 10:
+            grade_category = "Pass"
+        else:
+            grade_category = "At Risk"
+        
+        # Save prediction
+        c.execute('''
+            INSERT INTO predictions (student_id, predicted_g3, grade_category)
+            VALUES (?, ?, ?)
+        ''', (student_id, prediction, grade_category))
+        
+        print(f"✓ {student_id} ({student_name}): {prediction:.2f}/20 ({grade_category})")
+        predictions_generated += 1
+        
+    except Exception as e:
+        print(f"✗ Error predicting for {student_id}: {e}")
+
+conn.commit()
+conn.close()
+print(f"\n✅ Generated {predictions_generated} new predictions!")

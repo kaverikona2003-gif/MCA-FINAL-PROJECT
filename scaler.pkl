@@ -1,0 +1,200 @@
+# Student Performance Prediction System
+
+A machine learning-powered web application for predicting student academic performance and identifying at-risk students. The system uses a Multi-Layer Perceptron (MLP) model to analyze student data and provide accurate grade predictions.
+
+## Features
+
+- **Multi-Role Access**: Separate dashboards for Teachers, Students, and Administrators
+- **Grade Prediction**: ML-based prediction of final grades (G3) based on academic and family data
+- **Risk Assessment**: Automatic identification of at-risk students with personalized recommendations
+- **Data Management**: Comprehensive tracking of academic, family, and lifestyle data
+- **User Management**: Create and manage teacher, student, and admin accounts
+- **Batch Predictions**: Predict grades for all students at once (Admin feature)
+- **Modern UI**: Clean, responsive interface with role-specific views
+
+## Technologies Used
+
+- **Backend**: Flask (Python web framework)
+- **Machine Learning**: 
+  - scikit-learn (MLPRegressor, StandardScaler, PCA)
+  - joblib (Model serialization)
+- **Database**: SQLite
+- **Frontend**: HTML templates with modern styling
+- **Data Processing**: pandas, numpy
+
+## Project Structure
+
+```
+student performance/
+├── app_new.py              # Main Flask application
+├── database.py             # Database operations and functions
+├── requirements.txt        # Python dependencies
+├── student-por.csv         # Student dataset
+├── student_data.db         # SQLite database
+├── mlp_model.pkl          # Trained ML model
+├── pca.pkl                # PCA transformer
+├── scaler.pkl             # Standard scaler
+├── label_encoder.pkl      # Label encoder
+├── templates/             # HTML templates
+│   ├── login_selection.html
+│   ├── login_teacher.html
+│   ├── login_student.html
+│   ├── login_admin.html
+│   ├── teacher_dashboard_modern.html
+│   ├── student_dashboard_modern.html
+│   └── admin_dashboard_modern.html
+└── student performance.ipynb  # Jupyter notebook for model training
+```
+
+## Installation
+
+### Prerequisites
+
+- Python 3.7 or higher
+- pip (Python package manager)
+
+### Setup Steps
+
+1. **Clone or download the project**
+
+2. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Verify model files**:
+   Ensure the following files exist in the project directory:
+   - `mlp_model.pkl`
+   - `pca.pkl`
+   - `scaler.pkl`
+   - `label_encoder.pkl`
+
+4. **Database initialization**:
+   The database is automatically initialized when the application starts. A new `student_data.db` file will be created if it doesn't exist.
+
+## Running the Application
+
+1. **Start the Flask server**:
+   ```bash
+   python app_new.py
+   ```
+
+2. **Access the application**:
+   Open your browser and navigate to: `http://127.0.0.1:5000`
+
+## User Roles and Access
+
+### Teacher
+- **Login**: Access via `/login/teacher`
+- **Features**:
+  - Add new students
+  - Input academic data (grades, study time, absences, etc.)
+  - Input family and lifestyle data
+  - Predict individual student grades
+  - View at-risk students with recommendations
+  - Manage student passwords
+  - Add new teachers and admins
+  - Delete students, teachers, and predictions
+
+### Student
+- **Login**: Access via `/login/student`
+- **Features**:
+  - View personal information
+  - View predicted grades and risk assessment
+  - Change password
+
+### Administrator
+- **Login**: Access via `/login/admin`
+- **Features**:
+  - View all students and predictions
+  - Identify at-risk and outstanding students
+  - Batch predict grades for all students
+  - View prediction accuracy metrics
+  - Manage teachers
+  - Delete predictions and admin accounts
+
+## Default Credentials
+
+The system requires initial user setup. You can create accounts through the Teacher dashboard:
+
+1. First, create a teacher account through the interface
+2. Use that teacher account to create additional teachers, admins, and students
+
+## Data Fields
+
+### Academic Data
+- Travel time to school
+- Study time (weekly)
+- Past class failures
+- School support, family support, paid classes
+- Extracurricular activities
+- Internet access
+- Romantic relationships
+- Absences
+- Period grades (G1, G2)
+
+### Family & Lifestyle Data
+- Gender, Age
+- Address type (urban/rural)
+- Family size
+- Parent's cohabitation status
+- Mother's/Father's education
+- Mother's/Father's job
+- Reason for school choice
+- Guardian
+- Family relationships
+- Free time, going out with friends
+- Workday/weekend alcohol consumption
+- Health status
+
+## Grade Categories
+
+- **Excellent**: 16-20
+- **Good**: 14-15
+- **Satisfactory**: 12-13
+- **Pass**: 10-11
+- **At Risk**: 0-9
+
+## Risk Assessment
+
+The system provides personalized recommendations for at-risk students based on:
+- Predicted grade
+- Grade category
+- Key factors affecting performance (study time, absences, family support, etc.)
+
+## Model Training
+
+To retrain the ML model:
+
+1. Open `student performance.ipynb` in Jupyter Notebook
+2. Run all cells to train the model on the `student-por.csv` dataset
+3. The trained model will be saved as `mlp_model.pkl`
+4. PCA, scaler, and label encoder will also be updated
+
+## Security Notes
+
+- **Important**: Change the `app.secret_key` in `app_new.py` before production deployment
+- Currently using simple password storage - consider implementing proper password hashing for production
+- Use environment variables for sensitive configuration in production
+
+## Troubleshooting
+
+### Models not loading
+- Ensure all `.pkl` files are in the project directory
+- Check that the required Python packages are installed
+
+### Database errors
+- Delete `student_data.db` and restart the application to recreate the database
+- Ensure write permissions in the project directory
+
+### Prediction errors
+- Verify that students have complete academic and family data before prediction
+- Check that all model files are loaded correctly
+
+## License
+
+This project is for educational purposes.
+
+## Contact
+
+For questions or issues, please refer to the project documentation or contact the development team.

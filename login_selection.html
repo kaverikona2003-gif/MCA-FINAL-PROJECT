@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .user-bar {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-bar span {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .grade-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .grade-input {
+            text-align: center;
+        }
+        
+        .grade-input label {
+            display: block;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .grade-input input {
+            width: 100px;
+            padding: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+        }
+        
+        .result-container.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .prediction-value {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .grade-category {
+            font-size: 1.5rem;
+            padding: 10px 25px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 30px;
+            display: inline-block;
+        }
+        
+        .error {
+            color: #e74c3c;
+            background: #fdf2f2;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .info-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="user-bar">
+                <span>👤 {{ username }}</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+            <h1>📚 Student Grade Predictor</h1>
+            <p>Predict final grades (G3) based on student information and past performance</p>
+        </div>
+        
+        <form class="form-container" id="predictionForm">
+            <div class="section">
+                <h3 class="section-title">📋 Demographics</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>School</label>
+                        <select name="school" required>
+                            {% for opt in feature_options['school'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sex</label>
+                        <select name="sex" required>
+                            {% for opt in feature_options['sex'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Age <span class="info-badge">{{ numeric_ranges['age'][0] }}-{{ numeric_ranges['age'][1] }}</span></label>
+                        <input type="number" name="age" min="{{ numeric_ranges['age'][0] }}" max="{{ numeric_ranges['age'][1] }}" value="16" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <select name="address" required>
+                            {% for opt in feature_options['address'] %}
+                            <option value="{{ opt }}">{{ opt == 'U' and 'Urban' or 'Rural' }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Family Size</label>
+                        <select name="famsize" required>
+                            {% for opt in feature_options['famsize'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Parent Status</label>
+                        <select name="Pstatus" required>
+                            {% for opt in feature_options['Pstatus'] %}
+                            <option value="{{ opt }}">{{ opt == 'T' and 'Together' or 'Apart' }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">👨‍👩‍👧 Family Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Mother's Education <span class="info-badge">{{ numeric_ranges['Medu'][0] }}-{{ numeric_ranges['Medu'][1] }}</span></label>
+                        <input type="number" name="Medu" min="{{ numeric_ranges['Medu'][0] }}" max="{{ numeric_ranges['Medu'][1] }}" value="2" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Father's Education <span class="info-badge">{{ numeric_ranges['Fedu'][0] }}-{{ numeric_ranges['Fedu'][1] }}</span></label>
+                        <input type="number" name="Fedu" min="{{ numeric_ranges['Fedu'][0] }}" max="{{ numeric_ranges['Fedu'][1] }}" value="2" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mother's Job</label>
+                        <select name="Mjob" required>
+                            {% for opt in feature_options['Mjob'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Father's Job</label>
+                        <select name="Fjob" required>
+                            {% for opt in feature_options['Fjob'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Guardian</label>
+                        <select name="guardian" required>
+                            {% for opt in feature_options['guardian'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason for School Choice</label>
+                        <select name="reason" required>
+                            {% for opt in feature_options['reason'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">📖 Academic Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Travel Time <span class="info-badge">{{ numeric_ranges['traveltime'][0] }}-{{ numeric_ranges['traveltime'][1] }}</span></label>
+                        <input type="number" name="traveltime" min="{{ numeric_ranges['traveltime'][0] }}" max="{{ numeric_ranges['traveltime'][1] }}" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Study Time <span class="info-badge">{{ numeric_ranges['studytime'][0] }}-{{ numeric_ranges['studytime'][1] }}</span></label>
+                        <input type="number" name="studytime" min="{{ numeric_ranges['studytime'][0] }}" max="{{ numeric_ranges['studytime'][1] }}" value="2" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Failures <span class="info-badge">{{ numeric_ranges['failures'][0] }}-{{ numeric_ranges['failures'][1] }}</span></label>
+                        <input type="number" name="failures" min="{{ numeric_ranges['failures'][0] }}" max="{{ numeric_ranges['failures'][1] }}" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>School Support</label>
+                        <select name="schoolsup" required>
+                            {% for opt in feature_options['schoolsup'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Family Support</label>
+                        <select name="famsup" required>
+                            {% for opt in feature_options['famsup'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Paid Classes</label>
+                        <select name="paid" required>
+                            {% for opt in feature_options['paid'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Activities</label>
+                        <select name="activities" required>
+                            {% for opt in feature_options['activities'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nursery</label>
+                        <select name="nursery" required>
+                            {% for opt in feature_options['nursery'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Higher Education</label>
+                        <select name="higher" required>
+                            {% for opt in feature_options['higher'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Internet</label>
+                        <select name="internet" required>
+                            {% for opt in feature_options['internet'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Romantic</label>
+                        <select name="romantic" required>
+                            {% for opt in feature_options['romantic'] %}
+                            <option value="{{ opt }}">{{ opt }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Absences <span class="info-badge">{{ numeric_ranges['absences'][0] }}-{{ numeric_ranges['absences'][1] }}</span></label>
+                        <input type="number" name="absences" min="{{ numeric_ranges['absences'][0] }}" max="{{ numeric_ranges['absences'][1] }}" value="0" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">🎯 Lifestyle & Health</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Family Relationship <span class="info-badge">{{ numeric_ranges['famrel'][0] }}-{{ numeric_ranges['famrel'][1] }}</span></label>
+                        <input type="number" name="famrel" min="{{ numeric_ranges['famrel'][0] }}" max="{{ numeric_ranges['famrel'][1] }}" value="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Free Time <span class="info-badge">{{ numeric_ranges['freetime'][0] }}-{{ numeric_ranges['freetime'][1] }}</span></label>
+                        <input type="number" name="freetime" min="{{ numeric_ranges['freetime'][0] }}" max="{{ numeric_ranges['freetime'][1] }}" value="3" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Going Out <span class="info-badge">{{ numeric_ranges['goout'][0] }}-{{ numeric_ranges['goout'][1] }}</span></label>
+                        <input type="number" name="goout" min="{{ numeric_ranges['goout'][0] }}" max="{{ numeric_ranges['goout'][1] }}" value="3" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Workday Alcohol <span class="info-badge">{{ numeric_ranges['Dalc'][0] }}-{{ numeric_ranges['Dalc'][1] }}</span></label>
+                        <input type="number" name="Dalc" min="{{ numeric_ranges['Dalc'][0] }}" max="{{ numeric_ranges['Dalc'][1] }}" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Weekend Alcohol <span class="info-badge">{{ numeric_ranges['Walc'][0] }}-{{ numeric_ranges['Walc'][1] }}</span></label>
+                        <input type="number" name="Walc" min="{{ numeric_ranges['Walc'][0] }}" max="{{ numeric_ranges['Walc'][1] }}" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Health <span class="info-badge">{{ numeric_ranges['health'][0] }}-{{ numeric_ranges['health'][1] }}</span></label>
+                        <input type="number" name="health" min="{{ numeric_ranges['health'][0] }}" max="{{ numeric_ranges['health'][1] }}" value="3" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">📝 Previous Grades</h3>
+                <div class="grade-section">
+                    <div class="grade-input">
+                        <label>First Period Grade (G1)</label>
+                        <input type="number" name="G1" min="{{ numeric_ranges['G1'][0] }}" max="{{ numeric_ranges['G1'][1] }}" value="10" required>
+                    </div>
+                    <div class="grade-input">
+                        <label>Second Period Grade (G2)</label>
+                        <input type="number" name="G2" min="{{ numeric_ranges['G2'][0] }}" max="{{ numeric_ranges['G2'][1] }}" value="10" required>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">🔮 Predict Final Grade</button>
+        </form>
+        
+        <div class="result-container" id="resultContainer">
+            <h2>Predicted Final Grade (G3)</h2>
+            <div class="prediction-value" id="predictionValue">--</div>
+            <div class="grade-category" id="gradeCategory">--</div>
+        </div>
+        
+        <div class="error" id="errorContainer"></div>
+    </div>
+    
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('predictionValue').textContent = result.prediction;
+                    document.getElementById('gradeCategory').textContent = result.grade_category;
+                    document.getElementById('resultContainer').classList.add('show');
+                    document.getElementById('errorContainer').style.display = 'none';
+                    
+                    // Scroll to result
+                    document.getElementById('resultContainer').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    document.getElementById('errorContainer').textContent = 'Error: ' + result.error;
+                    document.getElementById('errorContainer').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('errorContainer').textContent = 'Error: ' + error.message;
+                document.getElementById('errorContainer').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

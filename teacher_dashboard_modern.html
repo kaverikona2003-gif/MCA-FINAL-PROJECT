@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Grade Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .dashboard-container {
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            background: var(--gradient);
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-profile {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .nav-menu {
+            padding: 1rem 0;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: 0.75rem;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .content-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .content-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .icon-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .icon-success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .icon-warning {
+            background: var(--gradient-warning);
+            color: white;
+        }
+
+        .icon-danger {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-info {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-primary {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .progress-success {
+            background: var(--gradient-success);
+        }
+
+        .progress-warning {
+            background: var(--gradient-warning);
+        }
+
+        .progress-danger {
+            background: var(--gradient-danger);
+        }
+
+        .recommendation-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendation-list li {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .recommendation-list li strong {
+            color: var(--primary);
+        }
+
+        .grade-display {
+            text-align: center;
+            padding: 2rem;
+            margin: 1rem 0;
+        }
+
+        .grade-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            position: relative;
+        }
+
+        .grade-circle.excellent {
+            background: var(--gradient-success);
+        }
+
+        .grade-circle.good {
+            background: var(--gradient);
+        }
+
+        .grade-circle.average {
+            background: var(--gradient-warning);
+        }
+
+        .grade-circle.poor {
+            background: var(--gradient-danger);
+        }
+
+        .grade-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .grade-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Grade Predictor</h1>
+                <p>Student Performance System</p>
+            </div>
+            
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="user-name">{{ username }}</div>
+                <span class="user-role">STUDENT</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-chart-line"></i> Performance
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-book"></i> Academic Info
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a href="/logout" class="nav-item" style="color: var(--danger);">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'info-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Header -->
+            <div class="content-header">
+                <h2>Welcome back, {{ username }}!</h2>
+                <p>Track your academic performance and get personalized recommendations</p>
+            </div>
+
+            {% if student %}
+                <!-- Grade Prediction Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            Your Predicted Grade
+                        </div>
+                    </div>
+                    
+                    {% if student[3] %}
+                        <div class="grade-display">
+                            <div class="grade-circle {{ 
+                                'excellent' if student[3] >= 16 
+                                else 'good' if student[3] >= 14 
+                                else 'average' if student[3] >= 12 
+                                else 'poor' 
+                            }}">
+                                {{ "%.1f"|format(student[3]) }}/20
+                            </div>
+                            <div class="grade-label">{{ student[4] or 'Not Categorized' }}</div>
+                            <div class="grade-description">
+                                {% if student[3] >= 16 %}
+                                    Outstanding performance! Keep up the excellent work!
+                                {% elif student[3] >= 14 %}
+                                    Good performance with room for improvement.
+                                {% elif student[3] >= 12 %}
+                                    Average performance - focus on key areas.
+                                {% else %}
+                                    Additional support recommended to reach your potential.
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill {{ 
+                                'progress-success' if student[3] >= 16 
+                                else 'progress-warning' if student[3] >= 12 
+                                else 'progress-danger' 
+                            }}" style="width: {{ (student[3] / 20 * 100) }}%"></div>
+                        </div>
+                    {% else %}
+                        <div style="text-align: center; padding: 3rem; color: var(--gray);">
+                            <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <h3>No Prediction Available</h3>
+                            <p>Your grade prediction will appear here once your teacher processes your data.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Risk Assessment -->
+                {% if risk_data %}
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon {{ 
+                                'icon-success' if risk_data.risk_level == 'Low' 
+                                else 'icon-warning' if risk_data.risk_level == 'Medium' 
+                                else 'icon-danger' 
+                            }}">
+                                <i class="fas fa-{{ 
+                                    'check-circle' if risk_data.risk_level == 'Low' 
+                                    else 'exclamation-triangle' if risk_data.risk_level == 'Medium' 
+                                    else 'times-circle' 
+                                }}"></i>
+                            </div>
+                            Risk Assessment: {{ risk_data.risk_level }}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-{{ 
+                        'success' if risk_data.risk_level == 'Low' 
+                        else 'warning' if risk_data.risk_level == 'Medium' 
+                        else 'danger' 
+                    }}">
+                        <i class="fas fa-{{ 
+                            'check-circle' if risk_data.risk_level == 'Low' 
+                            else 'exclamation-triangle' if risk_data.risk_level == 'Medium' 
+                            else 'exclamation-circle' 
+                        }}"></i>
+                        {{ risk_data.message }}
+                    </div>
+
+                    {% if risk_data.recommendations %}
+                    <h4 style="margin-bottom: 1rem; color: var(--dark);">
+                        <i class="fas fa-lightbulb" style="color: var(--warning);"></i> 
+                        Personalized Recommendations
+                    </h4>
+                    <ul class="recommendation-list">
+                        {% for recommendation in risk_data.recommendations %}
+                        <li><strong>Tip:</strong> {{ recommendation }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Student Information -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-primary">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            Your Information
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--primary);">{{ student[0] }}</div>
+                            <div class="stat-label">Student ID</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--success);">{{ student[2] or 'N/A' }}</div>
+                            <div class="stat-label">School</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--warning);">{{ student[5] or 'N/A' }}</div>
+                            <div class="stat-label">Age</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" style="color: var(--secondary);">{{ student[6] or 'N/A' }}</div>
+                            <div class="stat-label">Gender</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Insights -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-icon icon-success">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            Performance Insights
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                        <div style="text-align: center; padding: 1.5rem; background: rgba(16, 185, 129, 0.05); border-radius: 12px;">
+                            <i class="fas fa-trophy" style="font-size: 2rem; color: var(--success); margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: var(--success); margin-bottom: 0.5rem;">Strength Areas</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">Focus on your strong subjects to maintain excellence</p>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 1.5rem; background: rgba(245, 158, 11, 0.05); border-radius: 12px;">
+                            <i class="fas fa-target" style="font-size: 2rem; color: var(--warning); margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: var(--warning); margin-bottom: 0.5rem;">Improvement Goals</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">Set realistic targets and track progress regularly</p>
+                        </div>
+                        
+                        <div style="text-align: center; padding: 1.5rem; background: rgba(99, 102, 241, 0.05); border-radius: 12px;">
+                            <i class="fas fa-book-open" style="font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem;"></i>
+                            <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Study Resources</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">Utilize available learning materials and support</p>
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- No Student Data -->
+                <div class="card">
+                    <div style="text-align: center; padding: 4rem;">
+                        <div class="card-icon icon-primary" style="margin: 0 auto 1.5rem; width: 80px; height: 80px; font-size: 2.5rem;">
+                            <i class="fas fa-user-slash"></i>
+                        </div>
+                        <h3 style="color: var(--dark); margin-bottom: 1rem;">Student Information Not Found</h3>
+                        <p style="color: var(--gray); margin-bottom: 2rem;">We couldn't find your academic information. Please contact your teacher or administrator.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center;">
+                            <a href="/logout" class="btn btn-primary">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Auto-hide flash messages
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+
+        // Add slideOut animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOut {
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Animate progress bars on load
+        window.addEventListener('load', () => {
+            const progressFills = document.querySelectorAll('.progress-fill');
+            progressFills.forEach(fill => {
+                const width = fill.style.width;
+                fill.style.width = '0';
+                setTimeout(() => {
+                    fill.style.width = width;
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,649 @@
+import sqlite3
+import os
+from datetime import datetime
+
+DB_PATH = os.path.join(os.path.dirname(__file__), 'student_data.db')
+
+def init_db():
+    """Initialize database with tables"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    # Check if password column exists in students table and add if missing
+    try:
+        c.execute('PRAGMA table_info(students)')
+        columns = [col[1] for col in c.fetchall()]
+        if columns and 'password' not in columns:
+            c.execute('ALTER TABLE students ADD COLUMN password TEXT DEFAULT "student123"')
+            conn.commit()
+    except sqlite3.OperationalError:
+        pass  # Table doesn't exist yet
+    
+    # Users table
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL CHECK(role IN ('super_admin', 'admin', 'teacher', 'student')),
+            school TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
+    # Check if school column exists in users table and add if missing
+    try:
+        c.execute('PRAGMA table_info(users)')
+        columns = [col[1] for col in c.fetchall()]
+        if columns and 'school' not in columns:
+            c.execute('ALTER TABLE users ADD COLUMN school TEXT')
+            conn.commit()
+    except sqlite3.OperationalError:
+        pass  # Table doesn't exist yet
+    
+    # Students table
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT UNIQUE NOT NULL,
+            name TEXT NOT NULL,
+            school TEXT,
+            password TEXT DEFAULT 'student123',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
+    # Academic data (entered by teachers)
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS academic_data (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT NOT NULL,
+            teacher_username TEXT NOT NULL,
+            traveltime INTEGER,
+            studytime INTEGER,
+            failures INTEGER,
+            schoolsup TEXT,
+            famsup TEXT,
+            paid TEXT,
+            activities TEXT,
+            nursery TEXT,
+            higher TEXT,
+            internet TEXT,
+            romantic TEXT,
+            absences INTEGER,
+            g1_grade REAL,
+            g2_grade REAL,
+            g3_grade REAL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    ''')
+    
+    # Family/Demographics data (entered by parents)
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS family_data (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT NOT NULL,
+            parent_username TEXT NOT NULL,
+            sex TEXT,
+            age INTEGER,
+            address TEXT,
+            famsize TEXT,
+            pstatus TEXT,
+            medu INTEGER,
+            fedu INTEGER,
+            mjob TEXT,
+            fjob TEXT,
+            reason TEXT,
+            guardian TEXT,
+            famrel INTEGER,
+            freetime INTEGER,
+            goout INTEGER,
+            dalc INTEGER,
+            walc INTEGER,
+            health INTEGER,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    ''')
+    
+    # Predictions (made by admin)
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS predictions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id TEXT NOT NULL,
+            predicted_g3 REAL,
+            grade_category TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    ''')
+    
+    # Insert default users if not exists
+    default_users = [
+        ('admin', 'admin123', 'admin'),
+        ('teacher1', 'teacher123', 'teacher'),
+    ]
+    
+    for username, password, role in default_users:
+        c.execute('''
+            INSERT OR IGNORE INTO users (username, password, role)
+            VALUES (?, ?, ?)
+        ''', (username, password, role))
+    
+    conn.commit()
+    conn.close()
+
+def get_user(username):
+    """Get user by username"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('SELECT * FROM users WHERE username = ?', (username,))
+    user = c.fetchone()
+    conn.close()
+    return user
+
+def get_student(student_id):
+    """Get student by student_id"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('SELECT student_id, name, school, password FROM students WHERE student_id = ?', (student_id,))
+    student = c.fetchone()
+    conn.close()
+    return student
+
+def update_student_password(student_id, new_password):
+    """Update a student's password"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('UPDATE students SET password = ? WHERE student_id = ?', (new_password, student_id))
+    conn.commit()
+    conn.close()
+
+def add_teacher(username, password, school=None):
+    """Add a new teacher account"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        c.execute('INSERT INTO users (username, password, role, school) VALUES (?, ?, ?, ?)', 
+                (username, password, 'teacher', school))
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        # Username already exists
+        return False
+    finally:
+        conn.close()
+
+def get_all_teachers():
+    """Get all teacher accounts"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('SELECT username, school, created_at FROM users WHERE role = ? ORDER BY created_at DESC', ('teacher',))
+    teachers = c.fetchall()
+    conn.close()
+    return teachers
+
+
+def get_teachers_by_school():
+    """Get teachers grouped by school"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        SELECT username, school, created_at 
+        FROM users 
+        WHERE role = 'teacher' AND school IS NOT NULL 
+        ORDER BY school, created_at DESC
+    ''')
+    teachers = c.fetchall()
+    conn.close()
+    
+    # Group by school
+    teachers_by_school = {}
+    for teacher in teachers:
+        school = teacher[1] or 'Unassigned'
+        if school not in teachers_by_school:
+            teachers_by_school[school] = []
+        teachers_by_school[school].append({
+            'username': teacher[0],
+            'created_at': teacher[2]
+        })
+    
+    return teachers_by_school
+
+
+def add_admin(username, password):
+    """Add a new admin account"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        c.execute('INSERT INTO users (username, password, role) VALUES (?, ?, ?)', 
+                (username, password, 'admin'))
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        # Username already exists
+        return False
+    finally:
+        conn.close()
+
+
+def get_all_admins():
+    """Get all admin accounts"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('SELECT username, created_at FROM users WHERE role = ? ORDER BY created_at DESC', ('admin',))
+    admins = c.fetchall()
+    conn.close()
+    return admins
+
+
+def delete_student(student_id):
+    """Delete a student and all related data"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        # Delete related data first
+        c.execute('DELETE FROM academic_data WHERE student_id = ?', (student_id,))
+        c.execute('DELETE FROM family_data WHERE student_id = ?', (student_id,))
+        c.execute('DELETE FROM predictions WHERE student_id = ?', (student_id,))
+        # Delete student
+        c.execute('DELETE FROM students WHERE student_id = ?', (student_id,))
+        conn.commit()
+        return True
+    except sqlite3.Error as e:
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def delete_teacher(username):
+    """Delete a teacher account"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        c.execute('DELETE FROM users WHERE username = ? AND role = ?', (username, 'teacher'))
+        conn.commit()
+        return True
+    except sqlite3.Error as e:
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def delete_admin(username):
+    """Delete an admin account"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        c.execute('DELETE FROM users WHERE username = ? AND role = ?', (username, 'admin'))
+        conn.commit()
+        return True
+    except sqlite3.Error as e:
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def delete_predictions(student_id=None):
+    """Delete predictions for a specific student or all predictions"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        if student_id:
+            # Delete predictions for specific student
+            c.execute('DELETE FROM predictions WHERE student_id = ?', (student_id,))
+        else:
+            # Delete all predictions
+            c.execute('DELETE FROM predictions')
+        conn.commit()
+        return True
+    except sqlite3.Error as e:
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def delete_student_predictions(student_id):
+    """Delete all predictions for a specific student"""
+    return delete_predictions(student_id)
+
+
+def delete_all_predictions():
+    """Delete all predictions in the database"""
+    return delete_predictions()
+
+def get_student_with_prediction(student_id):
+    """Get student with their latest prediction"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    c.execute('''
+        SELECT s.student_id, s.name, s.school, p.predicted_g3, p.grade_category
+        FROM students s
+        LEFT JOIN (
+            SELECT * FROM predictions
+            WHERE id IN (SELECT MAX(id) FROM predictions GROUP BY student_id)
+        ) p ON s.student_id = p.student_id
+        WHERE s.student_id = ?
+    ''', (student_id,))
+    result = c.fetchone()
+    conn.close()
+    return result
+
+def add_student(student_id, name, school):
+    """Add new student"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        c.execute('''
+            INSERT INTO students (student_id, name, school)
+            VALUES (?, ?, ?)
+        ''', (student_id, name, school))
+        conn.commit()
+        conn.close()
+        return True
+    except sqlite3.IntegrityError:
+        conn.close()
+        return False
+
+def save_academic_data(student_id, teacher_username, data):
+    """Save academic data entered by teacher"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        INSERT INTO academic_data (
+            student_id, teacher_username, traveltime, studytime, failures,
+            schoolsup, famsup, paid, activities, nursery, higher, internet, romantic,
+            absences, g1_grade, g2_grade, g3_grade
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ''', (
+        student_id, teacher_username,
+        data.get('traveltime'), data.get('studytime'), data.get('failures'),
+        data.get('schoolsup'), data.get('famsup'), data.get('paid'),
+        data.get('activities'), data.get('nursery'), data.get('higher'),
+        data.get('internet'), data.get('romantic'), data.get('absences'),
+        data.get('g1'), data.get('g2'), data.get('g3')
+    ))
+    conn.commit()
+    conn.close()
+
+def save_family_data(student_id, parent_username, data):
+    """Save family/demographics data entered by parent"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        INSERT INTO family_data (
+            student_id, parent_username, sex, age, address, famsize, pstatus,
+            medu, fedu, mjob, fjob, reason, guardian,
+            famrel, freetime, goout, dalc, walc, health
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ''', (
+        student_id, parent_username,
+        data.get('sex'), data.get('age'), data.get('address'),
+        data.get('famsize'), data.get('pstatus'), data.get('medu'),
+        data.get('fedu'), data.get('mjob'), data.get('fjob'),
+        data.get('reason'), data.get('guardian'), data.get('famrel'),
+        data.get('freetime'), data.get('goout'), data.get('dalc'),
+        data.get('walc'), data.get('health')
+    ))
+    conn.commit()
+    conn.close()
+
+def get_student_data_for_prediction(student_id):
+    """Get complete student data for prediction"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    # Get latest academic data
+    c.execute('''
+        SELECT * FROM academic_data
+        WHERE student_id = ?
+        ORDER BY created_at DESC
+        LIMIT 1
+    ''', (student_id,))
+    academic = c.fetchone()
+    
+    # Get latest family data
+    c.execute('''
+        SELECT * FROM family_data
+        WHERE student_id = ?
+        ORDER BY created_at DESC
+        LIMIT 1
+    ''', (student_id,))
+    family = c.fetchone()
+    
+    conn.close()
+    return academic, family
+
+def get_all_students_with_data():
+    """Get all students with their latest academic and family data"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    c.execute('''
+        SELECT s.student_id, s.name, s.school,
+               a.traveltime, a.studytime, a.failures, a.schoolsup, a.famsup,
+               a.paid, a.activities, a.nursery, a.higher, a.internet, a.romantic,
+               a.absences, a.g1_grade, a.g2_grade,
+               f.sex, f.age, f.address, f.famsize, f.pstatus, f.medu, f.fedu,
+               f.mjob, f.fjob, f.reason, f.guardian, f.famrel, f.freetime,
+               f.goout, f.dalc, f.walc, f.health
+        FROM students s
+        LEFT JOIN (
+            SELECT * FROM academic_data
+            WHERE id IN (
+                SELECT MAX(id) FROM academic_data GROUP BY student_id
+            )
+        ) a ON s.student_id = a.student_id
+        LEFT JOIN (
+            SELECT * FROM family_data
+            WHERE id IN (
+                SELECT MAX(id) FROM family_data GROUP BY student_id
+            )
+        ) f ON s.student_id = f.student_id
+    ''')
+    
+    results = c.fetchall()
+    conn.close()
+    return results
+
+
+def save_prediction(student_id, predicted_g3, grade_category):
+    """Save prediction result"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        INSERT INTO predictions (student_id, predicted_g3, grade_category)
+        VALUES (?, ?, ?)
+    ''', (student_id, predicted_g3, grade_category))
+    conn.commit()
+    conn.close()
+
+def get_all_predictions():
+    """Get all predictions with student info"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        SELECT s.student_id, s.name, s.school, p.predicted_g3, p.grade_category, p.created_at
+        FROM predictions p
+        JOIN students s ON p.student_id = s.student_id
+        ORDER BY p.created_at DESC
+    ''')
+    results = c.fetchall()
+    conn.close()
+    return results
+
+
+def get_outstanding_students():
+    """Get students with outstanding performance (predicted grade >= 16)"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    # Get latest predictions for all students with predicted grades >= 16 (outstanding)
+    c.execute('''
+        SELECT s.student_id, s.name, s.school, p.predicted_g3, p.grade_category, p.created_at
+        FROM students s
+        JOIN (
+            SELECT * FROM predictions
+            WHERE id IN (SELECT MAX(id) FROM predictions GROUP BY student_id)
+        ) p ON s.student_id = p.student_id
+        WHERE p.predicted_g3 >= 16
+        ORDER BY p.predicted_g3 DESC, p.created_at DESC
+    ''')
+    
+    results = c.fetchall()
+    conn.close()
+    return results
+
+def get_all_students():
+    """Get all students"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('SELECT student_id, name, school FROM students ORDER BY name')
+    results = c.fetchall()
+    conn.close()
+    return results
+
+
+def get_at_risk_students():
+    """Get students who are at risk based on their latest predictions"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    # Get latest predictions for all students with predicted grades < 12 (at risk)
+    c.execute('''
+        SELECT s.student_id, s.name, s.school, p.predicted_g3, p.grade_category, p.created_at
+        FROM students s
+        JOIN (
+            SELECT * FROM predictions
+            WHERE id IN (SELECT MAX(id) FROM predictions GROUP BY student_id)
+        ) p ON s.student_id = p.student_id
+        WHERE p.predicted_g3 < 12
+        ORDER BY p.predicted_g3 ASC, p.created_at DESC
+    ''')
+    
+    results = c.fetchall()
+    conn.close()
+    return results
+
+
+def create_user(username, password, role, school=None):
+    """Create a new user (super_admin, admin, teacher)"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    try:
+        c.execute('''
+            INSERT INTO users (username, password, role, school)
+            VALUES (?, ?, ?, ?)
+        ''', (username, password, role, school))
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        conn.close()
+
+
+def get_all_users_by_role(role):
+    """Get all users by role"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        SELECT id, username, role, school, created_at
+        FROM users
+        WHERE role = ?
+        ORDER BY created_at DESC
+    ''', (role,))
+    results = c.fetchall()
+    conn.close()
+    return results
+
+
+def delete_user(user_id):
+    """Delete a user by ID"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('DELETE FROM users WHERE id = ?', (user_id,))
+    conn.commit()
+    conn.close()
+
+
+def check_user_exists(username):
+    """Check if a username already exists"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('SELECT id FROM users WHERE username = ?', (username,))
+    result = c.fetchone()
+    conn.close()
+    return result is not None
+
+
+def get_outstanding_students():
+    """Get students with outstanding performance (predicted grade >= 16)"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    # Get latest predictions for all students with predicted grades >= 16 (outstanding)
+    c.execute('''
+        SELECT s.student_id, s.name, s.school, p.predicted_g3, p.grade_category, p.created_at
+        FROM students s
+        JOIN (
+            SELECT * FROM predictions
+            WHERE id IN (SELECT MAX(id) FROM predictions GROUP BY student_id)
+        ) p ON s.student_id = p.student_id
+        WHERE p.predicted_g3 >= 16
+        ORDER BY p.predicted_g3 DESC, p.created_at DESC
+    ''')
+    
+    results = c.fetchall()
+    conn.close()
+    return results
+
+
+def get_prediction_accuracy():
+    """Calculate prediction accuracy by comparing predicted vs actual G3 grades"""
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    c.execute('''
+        SELECT 
+            p.predicted_g3,
+            a.g3_grade,
+            ABS(p.predicted_g3 - a.g3_grade) as error
+        FROM predictions p
+        JOIN academic_data a ON p.student_id = a.student_id
+        WHERE a.g3_grade IS NOT NULL
+        ORDER BY p.created_at DESC
+    ''')
+    
+    results = c.fetchall()
+    conn.close()
+    
+    if not results:
+        return None
+    
+    # Calculate metrics
+    errors = [r[2] for r in results]
+    
+    mae = sum(errors) / len(errors)  # Mean Absolute Error
+    mse = sum(e**2 for e in errors) / len(errors)  # Mean Squared Error
+    rmse = mse ** 0.5  # Root Mean Squared Error
+    
+    # Calculate percentage within +/- 1, 2, 3 grade points
+    within_1 = sum(1 for e in errors if e <= 1) / len(errors) * 100
+    within_2 = sum(1 for e in errors if e <= 2) / len(errors) * 100
+    within_3 = sum(1 for e in errors if e <= 3) / len(errors) * 100
+    
+    return {
+        'total_compared': len(results),
+        'mae': round(mae, 2),
+        'rmse': round(rmse, 2),
+        'within_1': round(within_1, 1),
+        'within_2': round(within_2, 1),
+        'within_3': round(within_3, 1)
+    }
